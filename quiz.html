@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizForge — Cell Biology Fundamentals</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p1:#7C3AED;--p2:#5B21B6;--p3:#A78BFA;--b1:#2563EB;--acc:#F59E0B;--acc2:#10B981;
+  --pink:#EC4899;--bg:#F5F3FF;--white:#ffffff;--text:#1E1B4B;--muted:#6B7280;
+  --font-head:'Nunito',sans-serif;--font-body:'Plus Jakarta Sans',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-body);background:#F8F7FF;color:var(--text);min-height:100vh}
+a{text-decoration:none;color:inherit}
+
+/* NAV */
+.quiz-nav{
+  background:white;border-bottom:1.5px solid rgba(124,58,237,0.1);
+  padding:0 5%;height:68px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(124,58,237,0.06);
+}
+.nav-logo{font-family:var(--font-head);font-size:24px;font-weight:900;
+  background:linear-gradient(135deg,var(--p1),var(--b1));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-logo span{color:var(--acc);-webkit-text-fill-color:var(--acc)}
+.quiz-title-nav{font-family:var(--font-head);font-weight:800;font-size:16px;color:var(--text)}
+.quiz-title-sub{font-size:12px;color:var(--muted)}
+.quit-btn{padding:8px 20px;border-radius:50px;border:2px solid #FCA5A5;color:#EF4444;
+  background:white;font-weight:700;font-size:13px;cursor:pointer;
+  font-family:var(--font-body);transition:all 0.2s}
+.quit-btn:hover{background:#FEE2E2}
+
+/* PROGRESS TOP BAR */
+.progress-container{background:white;border-bottom:1px solid rgba(124,58,237,0.08);padding:0 5%}
+.progress-info{display:flex;justify-content:space-between;align-items:center;
+  padding:12px 0 8px;font-size:13px;font-weight:600;color:var(--muted)}
+.progress-bar{height:6px;background:#EDE9FE;border-radius:10px;margin-bottom:0}
+.progress-fill{height:100%;border-radius:10px;
+  background:linear-gradient(90deg,var(--p1),var(--b1));
+  transition:width 0.5s ease;width:30%}
+
+/* MAIN LAYOUT */
+.quiz-main{display:flex;gap:28px;padding:32px 5%;max-width:1200px;margin:0 auto;align-items:start}
+
+/* TIMER SIDEBAR */
+.timer-panel{width:200px;flex-shrink:0;position:sticky;top:100px}
+.timer-card{background:white;border-radius:20px;padding:24px;text-align:center;
+  box-shadow:0 4px 20px rgba(124,58,237,0.1);border:1.5px solid rgba(124,58,237,0.1);margin-bottom:16px}
+.timer-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;
+  color:var(--muted);margin-bottom:12px}
+.timer-display{font-family:var(--font-head);font-size:52px;font-weight:900;
+  color:var(--p1);line-height:1;margin-bottom:8px}
+.timer-display.warning{color:#EF4444;animation:timerPulse 0.5s infinite alternate}
+.timer-ring{width:80px;height:80px;margin:12px auto 0;position:relative}
+.timer-ring svg{transform:rotate(-90deg)}
+.timer-ring circle{fill:none;stroke-width:6}
+.timer-ring .bg{stroke:#EDE9FE}
+.timer-ring .fg{stroke:var(--p1);stroke-linecap:round;
+  stroke-dasharray:220;stroke-dashoffset:66;transition:stroke-dashoffset 1s linear}
+.score-card{background:linear-gradient(135deg,var(--p1),var(--b1));border-radius:16px;
+  padding:18px;color:white;text-align:center}
+.score-lbl{font-size:11px;opacity:0.8;font-weight:600;text-transform:uppercase;letter-spacing:0.08em}
+.score-val{font-family:var(--font-head);font-size:32px;font-weight:900;margin-top:4px}
+.lifeline-panel{background:white;border-radius:16px;padding:18px;
+  box-shadow:0 4px 20px rgba(124,58,237,0.1);border:1.5px solid rgba(124,58,237,0.1)}
+.lifeline-panel h4{font-size:12px;font-weight:700;text-transform:uppercase;
+  letter-spacing:0.08em;color:var(--muted);margin-bottom:12px}
+.lifeline-btn{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;
+  border:1.5px solid rgba(124,58,237,0.2);background:white;width:100%;
+  font-family:var(--font-body);font-size:13px;font-weight:700;cursor:pointer;
+  margin-bottom:8px;transition:all 0.2s;color:var(--text)}
+.lifeline-btn:hover{border-color:var(--p1);background:#F5F3FF;color:var(--p1)}
+.lifeline-btn:disabled{opacity:0.4;cursor:not-allowed}
+
+/* QUESTION AREA */
+.question-area{flex:1}
+.question-card{background:white;border-radius:24px;padding:40px;
+  box-shadow:0 8px 32px rgba(124,58,237,0.1);border:1.5px solid rgba(124,58,237,0.08);
+  margin-bottom:20px;position:relative;overflow:hidden}
+.question-card::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;
+  background:linear-gradient(90deg,var(--p1),var(--b1),var(--acc2))}
+.q-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.q-number{display:flex;align-items:center;gap:8px}
+.q-num-badge{background:linear-gradient(135deg,var(--p1),var(--b1));color:white;
+  font-family:var(--font-head);font-weight:900;font-size:14px;
+  width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.q-num-text{font-size:14px;color:var(--muted);font-weight:600}
+.q-points-badge{background:#FEF3C7;color:#92400E;font-size:12px;font-weight:800;
+  padding:4px 14px;border-radius:50px}
+.question-text{font-family:var(--font-head);font-size:26px;font-weight:800;
+  color:var(--text);line-height:1.4;margin-bottom:8px}
+.question-hint{font-size:14px;color:var(--muted);margin-bottom:8px}
+
+/* OPTIONS */
+.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.option-btn{padding:18px 22px;border-radius:16px;border:2px solid #E5E7EB;
+  background:white;font-family:var(--font-body);font-size:15px;font-weight:600;
+  color:var(--text);cursor:pointer;text-align:left;
+  display:flex;align-items:center;gap:12px;
+  transition:all 0.2s;position:relative;overflow:hidden}
+.option-btn::before{content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,#F5F3FF,#EFF6FF);opacity:0;transition:opacity 0.2s}
+.option-btn:hover{border-color:var(--p3);transform:translateY(-2px);
+  box-shadow:0 4px 16px rgba(124,58,237,0.15)}
+.option-btn:hover::before{opacity:1}
+.opt-letter{width:36px;height:36px;border-radius:10px;background:#F3F4F6;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:13px;flex-shrink:0;position:relative;z-index:1;
+  transition:all 0.2s}
+.opt-text{position:relative;z-index:1}
+.option-btn.selected{border-color:var(--p1);background:linear-gradient(135deg,#F5F3FF,#EFF6FF)}
+.option-btn.selected .opt-letter{background:var(--p1);color:white}
+.option-btn.correct{border-color:var(--acc2);background:linear-gradient(135deg,#F0FDF4,#ECFDF5)}
+.option-btn.correct .opt-letter{background:var(--acc2);color:white}
+.option-btn.wrong{border-color:#EF4444;background:#FFF5F5}
+.option-btn.wrong .opt-letter{background:#EF4444;color:white}
+
+/* FEEDBACK */
+.feedback-bar{border-radius:16px;padding:16px 22px;display:flex;align-items:center;
+  gap:14px;font-weight:700;font-size:15px;margin-bottom:16px;
+  animation:slideUp 0.3s ease both}
+.feedback-bar.correct{background:linear-gradient(135deg,#ECFDF5,#D1FAE5);color:#065F46;border:1.5px solid #A7F3D0}
+.feedback-bar.wrong{background:linear-gradient(135deg,#FFF5F5,#FEE2E2);color:#991B1B;border:1.5px solid #FCA5A5}
+.feedback-icon{font-size:24px}
+
+/* NAV BUTTONS */
+.quiz-nav-btns{display:flex;justify-content:space-between;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 28px;border-radius:50px;
+  font-family:var(--font-body);font-size:15px;font-weight:700;cursor:pointer;border:none;
+  transition:all 0.22s}
+.btn-ghost{background:white;border:2px solid #E5E7EB;color:var(--muted)}
+.btn-ghost:hover{border-color:var(--p3);color:var(--p1)}
+.btn-next{background:linear-gradient(135deg,var(--p1),var(--b1));color:white;
+  box-shadow:0 4px 16px rgba(124,58,237,0.35)}
+.btn-next:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(124,58,237,0.45)}
+
+/* QUESTION MAP */
+.q-map{background:white;border-radius:16px;padding:20px;margin-top:16px;
+  box-shadow:0 4px 20px rgba(124,58,237,0.08);border:1.5px solid rgba(124,58,237,0.08)}
+.q-map h4{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;
+  color:var(--muted);margin-bottom:12px}
+.q-map-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.q-dot{width:36px;height:36px;border-radius:10px;border:2px solid #E5E7EB;
+  background:white;font-size:13px;font-weight:800;color:var(--muted);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s}
+.q-dot.done{background:var(--acc2);border-color:var(--acc2);color:white}
+.q-dot.current{background:linear-gradient(135deg,var(--p1),var(--b1));border-color:var(--p1);color:white}
+.q-dot.wrong{background:#FEE2E2;border-color:#FCA5A5;color:#EF4444}
+.q-dot:hover{border-color:var(--p3)}
+
+@keyframes timerPulse{from{transform:scale(1)}to{transform:scale(1.05)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+@media(max-width:900px){
+  .quiz-main{flex-direction:column}
+  .timer-panel{width:100%;position:static;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  .options-grid{grid-template-columns:1fr}
+  .q-map{display:none}
+}
+@media(max-width:600px){
+  .timer-panel{grid-template-columns:1fr 1fr}
+  .question-text{font-size:20px}
+  .quiz-main{padding:20px 4%}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="quiz-nav">
+  <a href="index.html" class="nav-logo">Quiz<span>Forge</span></a>
+  <div>
+    <div class="quiz-title-nav">Cell Biology Fundamentals 🧬</div>
+    <div class="quiz-title-sub">Science · Medium · 20 Questions</div>
+  </div>
+  <button class="quit-btn" onclick="if(confirm('Quit the quiz?'))location.href='listing.html'">✕ Quit</button>
+</nav>
+
+<!-- PROGRESS -->
+<div class="progress-container">
+  <div class="progress-info">
+    <span>Question <strong>3</strong> of 20</span>
+    <span style="color:var(--p1);font-weight:700">30% Complete</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+</div>
+
+<!-- MAIN -->
+<div class="quiz-main">
+
+  <!-- TIMER SIDEBAR -->
+  <aside class="timer-panel">
+    <div class="timer-card">
+      <div class="timer-label">⏱ Time Left</div>
+      <div class="timer-display" id="timerDisplay">0:42</div>
+      <div class="timer-ring">
+        <svg viewBox="0 0 80 80" width="80" height="80">
+          <circle class="bg" cx="40" cy="40" r="35"/>
+          <circle class="fg" id="timerCircle" cx="40" cy="40" r="35"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="score-card">
+      <div class="score-lbl">Your Score</div>
+      <div class="score-val">+20 🎯</div>
+    </div>
+
+    <div class="lifeline-panel" style="margin-top:12px">
+      <h4>Lifelines</h4>
+      <button class="lifeline-btn" onclick="this.disabled=true;this.style.opacity='.4'">
+        🔀 50:50 Help
+      </button>
+      <button class="lifeline-btn" onclick="this.disabled=true;this.style.opacity='.4'">
+        ⏸ +30s Extra
+      </button>
+      <button class="lifeline-btn" onclick="this.disabled=true;this.style.opacity='.4'">
+        💡 Hint
+      </button>
+    </div>
+
+    <div class="q-map">
+      <h4>Question Map</h4>
+      <div class="q-map-grid">
+        <div class="q-dot done">1</div>
+        <div class="q-dot done">2</div>
+        <div class="q-dot current">3</div>
+        <div class="q-dot">4</div>
+        <div class="q-dot">5</div>
+        <div class="q-dot">6</div>
+        <div class="q-dot">7</div>
+        <div class="q-dot">8</div>
+        <div class="q-dot">9</div>
+        <div class="q-dot">10</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- QUESTION AREA -->
+  <main class="question-area">
+    <div class="question-card">
+      <div class="q-meta">
+        <div class="q-number">
+          <div class="q-num-badge">3</div>
+          <div class="q-num-text">Question 3 of 20</div>
+        </div>
+        <span class="q-points-badge">+10 Points</span>
+      </div>
+
+      <div class="question-text">What is the primary function of the mitochondria in a eukaryotic cell? 🔬</div>
+      <div class="question-hint">Select the most accurate answer from the options below.</div>
+    </div>
+
+    <div id="feedbackBar" class="feedback-bar correct" style="display:none">
+      <span class="feedback-icon">✅</span>
+      <div>
+        <strong>Brilliant! +10 points!</strong>
+        <div style="font-size:13px;font-weight:500;margin-top:2px">Mitochondria are indeed the ATP-producing powerhouses of the cell.</div>
+      </div>
+    </div>
+
+    <div class="options-grid" id="optionsGrid">
+      <button class="option-btn" onclick="selectOption(this, false)">
+        <div class="opt-letter">A</div>
+        <div class="opt-text">Protein synthesis and ribosome production</div>
+      </button>
+      <button class="option-btn" onclick="selectOption(this, true)">
+        <div class="opt-letter">B</div>
+        <div class="opt-text">ATP production via cellular respiration ⚡</div>
+      </button>
+      <button class="option-btn" onclick="selectOption(this, false)">
+        <div class="opt-letter">C</div>
+        <div class="opt-text">DNA replication and cell division control</div>
+      </button>
+      <button class="option-btn" onclick="selectOption(this, false)">
+        <div class="opt-letter">D</div>
+        <div class="opt-text">Waste removal and cellular detoxification</div>
+      </button>
+    </div>
+
+    <div class="quiz-nav-btns" style="margin-top:24px">
+      <button class="btn btn-ghost">← Previous</button>
+      <a href="result.html" class="btn btn-next" id="nextBtn">Next Question →</a>
+    </div>
+  </main>
+</div>
+
+<script>
+/* Timer */
+let seconds = 42;
+const timerDisplay = document.getElementById('timerDisplay');
+const timerCircle = document.getElementById('timerCircle');
+const totalSeconds = 60;
+
+const timer = setInterval(() => {
+  seconds--;
+  if(seconds <= 0){ clearInterval(timer); seconds = 0; }
+  const m = Math.floor(seconds/60);
+  const s = seconds % 60;
+  timerDisplay.textContent = m + ':' + String(s).padStart(2,'0');
+  if(seconds <= 10) timerDisplay.classList.add('warning');
+  const offset = 220 - (220 * (seconds / totalSeconds));
+  timerCircle.style.strokeDashoffset = offset;
+}, 1000);
+
+/* Option selection */
+let answered = false;
+function selectOption(btn, isCorrect) {
+  if(answered) return;
+  answered = true;
+  const opts = document.querySelectorAll('.option-btn');
+  opts.forEach(o => o.style.pointerEvents = 'none');
+  const fb = document.getElementById('feedbackBar');
+
+  if(isCorrect) {
+    btn.classList.add('correct');
+    fb.className = 'feedback-bar correct';
+    fb.innerHTML = '<span class="feedback-icon">✅</span><div><strong>Brilliant! +10 points!</strong><div style="font-size:13px;font-weight:500;margin-top:2px">Mitochondria are indeed the ATP-producing powerhouses of the cell.</div></div>';
+  } else {
+    btn.classList.add('wrong');
+    fb.className = 'feedback-bar wrong';
+    fb.innerHTML = '<span class="feedback-icon">❌</span><div><strong>Not quite!</strong><div style="font-size:13px;font-weight:500;margin-top:2px">The correct answer is B — Mitochondria produce ATP through cellular respiration.</div></div>';
+    // Show correct
+    opts[1].classList.add('correct');
+  }
+  fb.style.display = 'flex';
+}
+</script>
+
+<script src="nav-auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizForge — Browse Quizzes</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --p1:#7C3AED;--p2:#5B21B6;--p3:#A78BFA;--b1:#2563EB;--acc:#F59E0B;--acc2:#10B981;
+  --pink:#EC4899;--bg:#F5F3FF;--white:#ffffff;--text:#1E1B4B;--muted:#6B7280;
+  --card-shadow:0 8px 32px rgba(124,58,237,0.12);--radius:20px;
+  --font-head:'Nunito',sans-serif;--font-body:'Plus Jakarta Sans',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-body);background:#F8F7FF;color:var(--text)}
+a{text-decoration:none;color:inherit}
+
+nav{position:sticky;top:0;z-index:999;background:rgba(255,255,255,0.95);
+  backdrop-filter:blur(16px);border-bottom:1.5px solid rgba(124,58,237,0.1);
+  padding:0 5%;display:flex;align-items:center;justify-content:space-between;height:68px}
+.nav-logo{font-family:var(--font-head);font-size:26px;font-weight:900;
+  background:linear-gradient(135deg,var(--p1),var(--b1));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-logo span{color:var(--acc);-webkit-text-fill-color:var(--acc)}
+.nav-links{display:flex;gap:28px;align-items:center}
+.nav-links a{font-size:14px;font-weight:600;color:var(--muted);transition:color 0.2s}
+.nav-links a:hover,.nav-links a.active{color:var(--p1)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 22px;border-radius:50px;
+  font-family:var(--font-body);font-size:14px;font-weight:700;cursor:pointer;border:none;
+  transition:all 0.22s;letter-spacing:0.01em}
+.btn-primary{background:linear-gradient(135deg,var(--p1),var(--b1));color:white;
+  box-shadow:0 4px 16px rgba(124,58,237,0.35)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(124,58,237,0.45)}
+.btn-outline{background:transparent;border:2px solid var(--p1);color:var(--p1)}
+.btn-outline:hover{background:var(--p1);color:white}
+
+/* PAGE HERO */
+.listing-hero{
+  background:linear-gradient(135deg,var(--p1) 0%,var(--b1) 60%,#0EA5E9 100%);
+  padding:56px 5%;text-align:center;position:relative;overflow:hidden;
+}
+.listing-hero::before{content:'';position:absolute;width:400px;height:400px;border-radius:50%;
+  background:rgba(255,255,255,0.06);top:-150px;left:-80px}
+.listing-hero::after{content:'';position:absolute;width:300px;height:300px;border-radius:50%;
+  background:rgba(255,255,255,0.06);bottom:-100px;right:100px}
+.listing-hero h1{font-family:var(--font-head);font-size:48px;font-weight:900;color:white;
+  margin-bottom:12px;position:relative;z-index:1}
+.listing-hero p{font-size:17px;color:rgba(255,255,255,0.85);margin-bottom:36px;
+  position:relative;z-index:1}
+
+/* SEARCH BAR */
+.search-wrap{position:relative;max-width:600px;margin:0 auto;z-index:1}
+.search-input{width:100%;padding:18px 64px 18px 56px;border-radius:60px;border:none;
+  font-family:var(--font-body);font-size:16px;color:var(--text);
+  box-shadow:0 8px 40px rgba(0,0,0,0.2);outline:none}
+.search-icon{position:absolute;left:20px;top:50%;transform:translateY(-50%);font-size:20px}
+.search-btn{position:absolute;right:6px;top:50%;transform:translateY(-50%);
+  padding:10px 22px;border-radius:50px;background:linear-gradient(135deg,var(--p1),var(--b1));
+  color:white;border:none;font-weight:700;font-size:14px;cursor:pointer;transition:all 0.2s}
+.search-btn:hover{transform:translateY(-52%) scale(1.02)}
+
+/* MAIN CONTENT */
+.listing-body{display:flex;gap:28px;padding:40px 5%;max-width:1440px;margin:0 auto}
+
+/* SIDEBAR */
+.sidebar{width:260px;flex-shrink:0}
+.filter-panel{background:white;border-radius:var(--radius);padding:24px;
+  box-shadow:0 2px 16px rgba(124,58,237,0.06);margin-bottom:16px;
+  border:1.5px solid rgba(124,58,237,0.08)}
+.filter-panel h3{font-family:var(--font-head);font-size:16px;font-weight:800;
+  color:var(--text);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.filter-opt{display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer;
+  font-size:14px;color:var(--muted);transition:color 0.2s;border-radius:8px}
+.filter-opt:hover{color:var(--p1)}
+.filter-opt input[type=checkbox]{accent-color:var(--p1);width:16px;height:16px}
+.filter-opt input[type=radio]{accent-color:var(--p1);width:16px;height:16px}
+.diff-pill{display:inline-block;padding:3px 10px;border-radius:50px;font-size:11px;font-weight:700}
+.diff-easy{background:#D1FAE5;color:#065F46}
+.diff-medium{background:#FEF3C7;color:#92400E}
+.diff-hard{background:#FEE2E2;color:#991B1B}
+.cat-count{margin-left:auto;font-size:11px;background:#EDE9FE;color:var(--p1);
+  padding:2px 8px;border-radius:50px;font-weight:700}
+
+/* MAIN GRID */
+.main-content{flex:1}
+.listing-topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.result-count{font-size:15px;color:var(--muted)}
+.result-count strong{color:var(--text);font-weight:800}
+.sort-select{padding:10px 16px;border-radius:12px;border:1.5px solid rgba(124,58,237,0.2);
+  font-family:var(--font-body);font-size:14px;color:var(--text);background:white;
+  outline:none;cursor:pointer}
+
+/* CATEGORY PILLS */
+.cat-pills{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px}
+.cat-pill{padding:8px 18px;border-radius:50px;font-size:13px;font-weight:700;
+  border:2px solid transparent;cursor:pointer;transition:all 0.2s}
+.cat-pill.active,.cat-pill:hover{background:linear-gradient(135deg,var(--p1),var(--b1));color:white;border-color:transparent}
+.cat-pill:not(.active){background:white;color:var(--muted);border-color:rgba(124,58,237,0.2)}
+
+/* QUIZ CARDS GRID */
+.quiz-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.quiz-card{background:white;border-radius:var(--radius);overflow:hidden;
+  border:1.5px solid rgba(124,58,237,0.08);
+  transition:all 0.3s;cursor:pointer}
+.quiz-card:hover{transform:translateY(-6px);box-shadow:var(--card-shadow);border-color:var(--p3)}
+.qcard-thumb{height:140px;display:flex;align-items:center;justify-content:center;
+  font-size:52px;position:relative;}
+.qcard-badge{position:absolute;top:12px;right:12px;padding:4px 12px;border-radius:50px;
+  font-size:11px;font-weight:800;background:white;box-shadow:0 2px 8px rgba(0,0,0,0.1)}
+.qcard-body{padding:20px}
+.qcard-cat{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;
+  color:var(--p1);margin-bottom:8px}
+.qcard-title{font-family:var(--font-head);font-size:18px;font-weight:800;
+  color:var(--text);margin-bottom:10px;line-height:1.3}
+.qcard-meta{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-bottom:16px;flex-wrap:wrap}
+.qcard-meta span{display:flex;align-items:center;gap:4px}
+.qcard-footer{display:flex;align-items:center;justify-content:space-between}
+.qcard-players{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px}
+.play-btn{padding:9px 20px;border-radius:50px;background:linear-gradient(135deg,var(--p1),var(--b1));
+  color:white;border:none;font-weight:800;font-size:13px;cursor:pointer;transition:all 0.2s;
+  font-family:var(--font-body)}
+.play-btn:hover{transform:scale(1.05);box-shadow:0 4px 16px rgba(124,58,237,0.4)}
+
+/* PAGINATION */
+.pagination{display:flex;justify-content:center;gap:8px;margin-top:40px}
+.page-btn{width:40px;height:40px;border-radius:12px;border:1.5px solid rgba(124,58,237,0.2);
+  background:white;color:var(--muted);font-weight:700;font-size:14px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all 0.2s;font-family:var(--font-body)}
+.page-btn:hover,.page-btn.active{background:linear-gradient(135deg,var(--p1),var(--b1));
+  color:white;border-color:transparent;box-shadow:0 4px 12px rgba(124,58,237,0.35)}
+
+@media(max-width:1024px){.quiz-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:768px){
+  .listing-body{flex-direction:column}
+  .sidebar{width:100%}
+  .quiz-grid{grid-template-columns:repeat(2,1fr)}
+  .nav-links{display:none}
+  .listing-hero h1{font-size:32px}
+}
+@media(max-width:500px){.quiz-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">Quiz<span>Forge</span></a>
+  <div class="nav-links">
+    <a href="listing.html" class="active">Explore</a>
+    <a href="#">Leaderboard</a>
+    <a href="#">Teachers</a>
+  </div>
+  <div style="display:flex;gap:12px">
+    <a href="login.html" class="btn btn-outline">Sign In</a>
+    <a href="login.html" class="btn btn-primary">Join Free</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="listing-hero">
+  <h1>Find Your Perfect Quiz 🔍</h1>
+  <p>50,000+ quizzes across every subject imaginable. Start learning today.</p>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input class="search-input" type="text" placeholder="Search quizzes, topics, categories...">
+    <button class="search-btn">Search</button>
+  </div>
+</div>
+
+<!-- BODY -->
+<div class="listing-body">
+
+  <!-- SIDEBAR FILTERS -->
+  <aside class="sidebar">
+    <div class="filter-panel">
+      <h3>🎯 Category</h3>
+      <label class="filter-opt"><input type="checkbox" checked> Science <span class="cat-count">234</span></label>
+      <label class="filter-opt"><input type="checkbox"> Mathematics <span class="cat-count">189</span></label>
+      <label class="filter-opt"><input type="checkbox"> History <span class="cat-count">156</span></label>
+      <label class="filter-opt"><input type="checkbox"> Technology <span class="cat-count">312</span></label>
+      <label class="filter-opt"><input type="checkbox"> Literature <span class="cat-count">98</span></label>
+      <label class="filter-opt"><input type="checkbox"> Geography <span class="cat-count">143</span></label>
+      <label class="filter-opt"><input type="checkbox"> Arts & Music <span class="cat-count">76</span></label>
+    </div>
+
+    <div class="filter-panel">
+      <h3>📊 Difficulty</h3>
+      <label class="filter-opt"><input type="radio" name="diff" checked> All Levels</label>
+      <label class="filter-opt"><input type="radio" name="diff"> <span class="diff-pill diff-easy">Easy</span></label>
+      <label class="filter-opt"><input type="radio" name="diff"> <span class="diff-pill diff-medium">Medium</span></label>
+      <label class="filter-opt"><input type="radio" name="diff"> <span class="diff-pill diff-hard">Hard</span></label>
+    </div>
+
+    <div class="filter-panel">
+      <h3>⏱️ Duration</h3>
+      <label class="filter-opt"><input type="radio" name="dur" checked> Any length</label>
+      <label class="filter-opt"><input type="radio" name="dur"> Under 5 mins</label>
+      <label class="filter-opt"><input type="radio" name="dur"> 5–15 mins</label>
+      <label class="filter-opt"><input type="radio" name="dur"> 15–30 mins</label>
+      <label class="filter-opt"><input type="radio" name="dur"> 30+ mins</label>
+    </div>
+
+    <div class="filter-panel">
+      <h3>🏅 Certifiable</h3>
+      <label class="filter-opt"><input type="checkbox"> Certificate on pass</label>
+      <label class="filter-opt"><input type="checkbox"> Leaderboard eligible</label>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-content">
+    <div class="cat-pills">
+      <div class="cat-pill active">All</div>
+      <div class="cat-pill">🔬 Science</div>
+      <div class="cat-pill">🧮 Math</div>
+      <div class="cat-pill">💻 Tech</div>
+      <div class="cat-pill">📜 History</div>
+      <div class="cat-pill">🌍 Geography</div>
+      <div class="cat-pill">🎨 Arts</div>
+    </div>
+
+    <div class="listing-topbar">
+      <p class="result-count">Showing <strong>48</strong> of <strong>1,280</strong> quizzes</p>
+      <select class="sort-select">
+        <option>Most Popular</option>
+        <option>Newest First</option>
+        <option>Highest Rated</option>
+        <option>Easiest First</option>
+      </select>
+    </div>
+
+    <div class="quiz-grid">
+      <!-- Card 1 -->
+      <div class="quiz-card" onclick="location.href='quiz.html'">
+        <div class="qcard-thumb" style="background:linear-gradient(135deg,#EDE9FE,#DBEAFE)">
+          🧬
+          <span class="qcard-badge" style="color:#7C3AED">⭐ 4.9</span>
+        </div>
+        <div class="qcard-body">
+          <div class="qcard-cat">Biology</div>
+          <div class="qcard-title">Cell Biology Fundamentals</div>
+          <div class="qcard-meta">
+            <span>📝 20 Questions</span>
+            <span>⏱ 15 min</span>
+            <span><span class="diff-pill diff-medium">Medium</span></span>
+          </div>
+          <div class="qcard-footer">
+            <span class="qcard-players">👥 12.4K played</span>
+            <button class="play-btn" onclick="location.href='quiz.html'">▶ Play</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="quiz-card" onclick="location.href='quiz.html'">
+        <div class="qcard-thumb" style="background:linear-gradient(135deg,#D1FAE5,#DBEAFE)">
+          🧮
+          <span class="qcard-badge" style="color:#059669">🏅 Certifiable</span>
+        </div>
+        <div class="qcard-body">
+          <div class="qcard-cat">Mathematics</div>
+          <div class="qcard-title">Advanced Algebra Mastery</div>
+          <div class="qcard-meta">
+            <span>📝 25 Questions</span>
+            <span>⏱ 20 min</span>
+            <span><span class="diff-pill diff-hard">Hard</span></span>
+          </div>
+          <div class="qcard-footer">
+            <span class="qcard-players">👥 8.7K played</span>
+            <button class="play-btn" onclick="location.href='quiz.html'">▶ Play</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="quiz-card" onclick="location.href='quiz.html'">
+        <div class="qcard-thumb" style="background:linear-gradient(135deg,#FEF3C7,#FFEDD5)">
+          💻
+          <span class="qcard-badge" style="color:#D97706">🔥 Trending</span>
+        </div>
+        <div class="qcard-body">
+          <div class="qcard-cat">Technology</div>
+          <div class="qcard-title">Python Programming Basics</div>
+          <div class="qcard-meta">
+            <span>📝 15 Questions</span>
+            <span>⏱ 10 min</span>
+            <span><span class="diff-pill diff-easy">Easy</span></span>
+          </div>
+          <div class="qcard-footer">
+            <span class="qcard-players">👥 31.2K played</span>
+            <button class="play-btn" onclick="location.href='quiz.html'">▶ Play</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="quiz-card" onclick="location.href='quiz.html'">
+        <div class="qcard-thumb" style="background:linear-gradient(135deg,#FCE7F3,#EDE9FE)">
+          📜
+          <span class="qcard-badge" style="color:#DB2777">⭐ 4.8</span>
+        </div>
+        <div class="qcard-body">
+          <div class="qcard-cat">History</div>
+          <div class="qcard-title">World War II — The Complete Test</div>
+          <div class="qcard-meta">
+            <span>📝 30 Questions</span>
+            <span>⏱ 25 min</span>
+            <span><span class="diff-pill diff-medium">Medium</span></span>
+          </div>
+          <div class="qcard-footer">
+            <span class="qcard-players">👥 19.8K played</span>
+            <button class="play-btn" onclick="location.href='quiz.html'">▶ Play</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 5 -->
+      <div class="quiz-card" onclick="location.href='quiz.html'">
+        <div class="qcard-thumb" style="background:linear-gradient(135deg,#DBEAFE,#EDE9FE)">
+          🌍
+          <span class="qcard-badge" style="color:#2563EB">🏅 Certifiable</span>
+        </div>
+        <div class="qcard-body">
+          <div class="qcard-cat">Geography</div>
+          <div class="qcard-title">World Capitals Challenge</div>
+          <div class="qcard-meta">
+            <span>📝 40 Questions</span>
+            <span>⏱ 30 min</span>
+            <span><span class="diff-pill diff-hard">Hard</span></span>
+          </div>
+          <div class="qcard-footer">
+            <span class="qcard-players">👥 5.3K played</span>
+            <button class="play-btn" onclick="location.href='quiz.html'">▶ Play</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 6 -->
+      <div class="quiz-card" onclick="location.href='quiz.html'">
+        <div class="qcard-thumb" style="background:linear-gradient(135deg,#D1FAE5,#FEF3C7)">
+          ⚗️
+          <span class="qcard-badge" style="color:#059669">🔥 New</span>
+        </div>
+        <div class="qcard-body">
+          <div class="qcard-cat">Chemistry</div>
+          <div class="qcard-title">Periodic Table Essentials</div>
+          <div class="qcard-meta">
+            <span>📝 18 Questions</span>
+            <span>⏱ 12 min</span>
+            <span><span class="diff-pill diff-easy">Easy</span></span>
+          </div>
+          <div class="qcard-footer">
+            <span class="qcard-players">👥 2.1K played</span>
+            <button class="play-btn" onclick="location.href='quiz.html'">▶ Play</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pagination">
+      <button class="page-btn">‹</button>
+      <button class="page-btn active">1</button>
+      <button class="page-btn">2</button>
+      <button class="page-btn">3</button>
+      <button class="page-btn">…</button>
+      <button class="page-btn">12</button>
+      <button class="page-btn">›</button>
+    </div>
+  </main>
+</div>
+
+<script src="nav-auth.js"></script>
+</body>
+</html>

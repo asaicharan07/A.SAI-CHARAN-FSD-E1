@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizForge — Your Results!</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p1:#7C3AED;--p2:#5B21B6;--p3:#A78BFA;--b1:#2563EB;--acc:#F59E0B;--acc2:#10B981;
+  --pink:#EC4899;--bg:#F5F3FF;--white:#ffffff;--text:#1E1B4B;--muted:#6B7280;
+  --font-head:'Nunito',sans-serif;--font-body:'Plus Jakarta Sans',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-body);background:#F8F7FF;color:var(--text);min-height:100vh}
+a{text-decoration:none;color:inherit}
+
+nav{background:white;border-bottom:1.5px solid rgba(124,58,237,0.1);
+  padding:0 5%;height:68px;display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 2px 16px rgba(124,58,237,0.06)}
+.nav-logo{font-family:var(--font-head);font-size:26px;font-weight:900;
+  background:linear-gradient(135deg,var(--p1),var(--b1));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-logo span{color:var(--acc);-webkit-text-fill-color:var(--acc)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 26px;border-radius:50px;
+  font-family:var(--font-body);font-size:14px;font-weight:700;cursor:pointer;border:none;
+  transition:all 0.22s;text-decoration:none}
+.btn-primary{background:linear-gradient(135deg,var(--p1),var(--b1));color:white;
+  box-shadow:0 4px 16px rgba(124,58,237,0.35)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(124,58,237,0.45)}
+.btn-outline{background:white;border:2px solid var(--p1);color:var(--p1)}
+.btn-outline:hover{background:#F5F3FF}
+.btn-big{padding:16px 36px;font-size:16px}
+.btn-green{background:linear-gradient(135deg,var(--acc2),#059669);color:white;
+  box-shadow:0 4px 16px rgba(16,185,129,0.35)}
+.btn-green:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(16,185,129,0.5)}
+.btn-yellow{background:linear-gradient(135deg,var(--acc),#EF4444);color:white;
+  box-shadow:0 4px 16px rgba(245,158,11,0.35)}
+.btn-yellow:hover{transform:translateY(-2px)}
+
+/* CONFETTI CANVAS */
+#confettiCanvas{position:fixed;top:0;left:0;width:100%;height:100%;
+  pointer-events:none;z-index:0}
+
+/* RESULT HERO */
+.result-hero{
+  text-align:center;padding:64px 5% 48px;position:relative;z-index:1;
+}
+.result-emoji{font-size:80px;display:block;margin-bottom:16px;
+  animation:bounceIn 0.8s cubic-bezier(0.36,0.07,0.19,0.97)}
+.pass-badge{display:inline-flex;align-items:center;gap:10px;
+  background:linear-gradient(135deg,#D1FAE5,#A7F3D0);
+  border:2px solid #6EE7B7;color:#065F46;
+  padding:10px 28px;border-radius:50px;font-size:16px;font-weight:800;
+  margin-bottom:24px;animation:slideDown 0.6s 0.2s both}
+.fail-badge{background:linear-gradient(135deg,#FEE2E2,#FECACA);
+  border-color:#FCA5A5;color:#991B1B}
+.result-title{font-family:var(--font-head);font-size:clamp(36px,5vw,64px);
+  font-weight:900;color:var(--text);margin-bottom:12px;
+  animation:slideUp 0.6s 0.3s both}
+.result-sub{font-size:17px;color:var(--muted);animation:slideUp 0.6s 0.4s both}
+
+/* SCORE RING */
+.score-section{display:flex;justify-content:center;padding:40px 5%;gap:32px;flex-wrap:wrap;
+  position:relative;z-index:1}
+.score-ring-wrap{
+  background:white;border-radius:28px;padding:40px;
+  box-shadow:0 12px 48px rgba(124,58,237,0.12);
+  border:1.5px solid rgba(124,58,237,0.1);
+  animation:slideUp 0.7s 0.5s both;
+  display:flex;flex-direction:column;align-items:center;
+}
+.ring-container{position:relative;width:180px;height:180px;margin-bottom:20px}
+.ring-container svg{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:#EDE9FE;stroke-width:14}
+.ring-fg{fill:none;stroke:url(#ringGrad);stroke-width:14;stroke-linecap:round;
+  stroke-dasharray:502;stroke-dashoffset:150;
+  transition:stroke-dashoffset 2s cubic-bezier(0.4,0,0.2,1)}
+.ring-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  text-align:center}
+.ring-pct{font-family:var(--font-head);font-size:44px;font-weight:900;color:var(--p1);
+  line-height:1;display:block;animation:countUp 2s 0.8s both}
+.ring-lbl{font-size:13px;font-weight:700;color:var(--muted)}
+.score-label{font-family:var(--font-head);font-size:22px;font-weight:800;color:var(--text);
+  margin-bottom:6px}
+.score-sub{font-size:14px;color:var(--muted)}
+
+/* STATS GRID */
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;
+  width:100%;max-width:340px;margin-top:8px}
+.stat-box{background:linear-gradient(145deg,#F5F3FF,#EFF6FF);border-radius:16px;
+  padding:18px;text-align:center;border:1.5px solid rgba(124,58,237,0.1)}
+.stat-box .num{font-family:var(--font-head);font-size:28px;font-weight:900;
+  line-height:1;margin-bottom:4px}
+.stat-box.correct .num{color:var(--acc2)}
+.stat-box.wrong .num{color:#EF4444}
+.stat-box.time .num{color:var(--b1)}
+.stat-box.streak .num{color:var(--acc)}
+.stat-box .lbl{font-size:12px;color:var(--muted);font-weight:600}
+
+/* BREAKDOWN */
+.breakdown-section{max-width:800px;margin:0 auto;padding:0 5% 48px;position:relative;z-index:1}
+.breakdown-section h2{font-family:var(--font-head);font-size:28px;font-weight:900;
+  color:var(--text);margin-bottom:24px;text-align:center}
+.breakdown-list{background:white;border-radius:20px;overflow:hidden;
+  box-shadow:0 4px 24px rgba(124,58,237,0.08);border:1.5px solid rgba(124,58,237,0.08)}
+.bd-item{display:flex;align-items:center;gap:14px;padding:16px 20px;
+  border-bottom:1px solid #F3F4F6;transition:background 0.2s}
+.bd-item:last-child{border-bottom:none}
+.bd-item:hover{background:#F8F7FF}
+.bd-q-num{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;
+  justify-content:center;font-size:13px;font-weight:800;flex-shrink:0}
+.bd-q-num.ok{background:#D1FAE5;color:#065F46}
+.bd-q-num.bad{background:#FEE2E2;color:#991B1B}
+.bd-q-text{flex:1;font-size:14px;color:var(--text);font-weight:500}
+.bd-result{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;flex-shrink:0}
+.bd-result.ok{color:var(--acc2)}
+.bd-result.bad{color:#EF4444}
+.bd-time{font-size:12px;color:var(--muted);margin-left:auto}
+
+/* ACTION BUTTONS */
+.action-section{text-align:center;padding:0 5% 80px;position:relative;z-index:1}
+.action-btns{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:32px}
+.share-section{display:flex;gap:12px;justify-content:center;align-items:center;
+  font-size:14px;color:var(--muted);flex-wrap:wrap}
+.share-btn{padding:8px 18px;border-radius:50px;font-size:13px;font-weight:700;
+  cursor:pointer;border:2px solid #E5E7EB;background:white;
+  font-family:var(--font-body);transition:all 0.2s;color:var(--text)}
+.share-btn:hover{border-color:var(--p3);color:var(--p1)}
+
+@keyframes bounceIn{
+  0%{transform:scale(0);opacity:0}
+  70%{transform:scale(1.15)}
+  100%{transform:scale(1);opacity:1}
+}
+@keyframes slideDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+@media(max-width:700px){
+  .score-section{gap:20px}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .action-btns{flex-direction:column;align-items:center}
+  .btn-big{width:100%;max-width:320px;justify-content:center}
+}
+</style>
+</head>
+<body>
+
+<canvas id="confettiCanvas"></canvas>
+
+<nav>
+  <a href="index.html" class="nav-logo">Quiz<span>Forge</span></a>
+  <div style="display:flex;gap:12px">
+    <a href="listing.html" class="btn btn-outline">Browse More</a>
+  </div>
+</nav>
+
+<!-- RESULT HERO -->
+<div class="result-hero">
+  <span class="result-emoji">🏆</span>
+  <div class="pass-badge">✅ PASSED WITH DISTINCTION</div>
+  <h1 class="result-title">Outstanding Performance!</h1>
+  <p class="result-sub">You scored in the top 12% of all quiz takers. Your certificate is ready!</p>
+</div>
+
+<!-- SCORE DISPLAY -->
+<div class="score-section">
+  <div class="score-ring-wrap" style="max-width:280px">
+    <div class="ring-container">
+      <svg viewBox="0 0 180 180" width="180" height="180">
+        <defs>
+          <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" style="stop-color:#7C3AED"/>
+            <stop offset="100%" style="stop-color:#2563EB"/>
+          </linearGradient>
+        </defs>
+        <circle class="ring-bg" cx="90" cy="90" r="80"/>
+        <circle class="ring-fg" id="ringFg" cx="90" cy="90" r="80"/>
+      </svg>
+      <div class="ring-text">
+        <span class="ring-pct" id="scoreDisplay">0%</span>
+        <span class="ring-lbl">Score</span>
+      </div>
+    </div>
+    <div class="score-label">85 / 100 Points 🎯</div>
+    <div class="score-sub">17 correct · 3 incorrect</div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:16px;animation:slideUp 0.7s 0.6s both">
+    <div class="stats-grid">
+      <div class="stat-box correct"><div class="num">17</div><div class="lbl">✅ Correct</div></div>
+      <div class="stat-box wrong"><div class="num">3</div><div class="lbl">❌ Wrong</div></div>
+      <div class="stat-box time"><div class="num">8:42</div><div class="lbl">⏱ Time Used</div></div>
+      <div class="stat-box streak"><div class="num">9🔥</div><div class="lbl">Best Streak</div></div>
+    </div>
+
+    <div style="background:linear-gradient(135deg,#FEF3C7,#FDE68A);border-radius:16px;
+      padding:18px;border:1.5px solid #FCD34D">
+      <div style="font-size:13px;font-weight:700;color:#92400E;margin-bottom:6px">
+        🏅 RANK ACHIEVED
+      </div>
+      <div style="font-family:var(--font-head);font-size:22px;font-weight:900;color:#78350F">
+        Biology Expert ⭐
+      </div>
+      <div style="font-size:12px;color:#92400E;margin-top:4px">Top 12% globally</div>
+    </div>
+  </div>
+</div>
+
+<!-- QUESTION BREAKDOWN -->
+<div class="breakdown-section">
+  <h2>📋 Question Breakdown</h2>
+  <div class="breakdown-list">
+    <div class="bd-item">
+      <div class="bd-q-num ok">1</div>
+      <div class="bd-q-text">What is the basic unit of life?</div>
+      <div class="bd-result ok">✓ Correct</div>
+      <div class="bd-time">2.3s</div>
+    </div>
+    <div class="bd-item">
+      <div class="bd-q-num ok">2</div>
+      <div class="bd-q-text">Which organelle contains DNA besides the nucleus?</div>
+      <div class="bd-result ok">✓ Correct</div>
+      <div class="bd-time">4.1s</div>
+    </div>
+    <div class="bd-item">
+      <div class="bd-q-num ok">3</div>
+      <div class="bd-q-text">What is the primary function of the mitochondria?</div>
+      <div class="bd-result ok">✓ Correct</div>
+      <div class="bd-time">3.8s</div>
+    </div>
+    <div class="bd-item">
+      <div class="bd-q-num bad">7</div>
+      <div class="bd-q-text">What type of bond holds the two strands of DNA together?</div>
+      <div class="bd-result bad">✗ Incorrect</div>
+      <div class="bd-time">15.2s</div>
+    </div>
+    <div class="bd-item">
+      <div class="bd-q-num bad">14</div>
+      <div class="bd-q-text">Which phase of mitosis involves the separation of chromatids?</div>
+      <div class="bd-result bad">✗ Incorrect</div>
+      <div class="bd-time">18.7s</div>
+    </div>
+    <div class="bd-item">
+      <div class="bd-q-num bad">18</div>
+      <div class="bd-q-text">What enzyme is responsible for RNA synthesis?</div>
+      <div class="bd-result bad">✗ Incorrect</div>
+      <div class="bd-time">22.1s</div>
+    </div>
+  </div>
+</div>
+
+<!-- ACTIONS -->
+<div class="action-section">
+  <div class="action-btns">
+    <a href="certificate.html" class="btn btn-green btn-big">🏅 Download Certificate</a>
+    <a href="quiz.html" class="btn btn-primary btn-big">🔄 Retry Quiz</a>
+    <a href="listing.html" class="btn btn-yellow btn-big">🎮 Play Another</a>
+  </div>
+  <div class="share-section">
+    <span>Share your result:</span>
+    <button class="share-btn">🐦 Twitter</button>
+    <button class="share-btn">📘 Facebook</button>
+    <button class="share-btn">💼 LinkedIn</button>
+    <button class="share-btn">🔗 Copy Link</button>
+  </div>
+</div>
+
+<script>
+/* Animated score counter */
+/* ── Update user quiz stats ── */
+(function(){
+  const raw = localStorage.getItem('qf_user_stats');
+  const stats = raw ? JSON.parse(raw) : {quizzes:0, certs:0, streak:0};
+  stats.quizzes = (stats.quizzes || 0) + 1;
+  stats.streak  = (stats.streak  || 0) + 1;
+  localStorage.setItem('qf_user_stats', JSON.stringify(stats));
+})();
+
+let target = 85;
+let current = 0;
+const scoreEl = document.getElementById('scoreDisplay');
+const interval = setInterval(() => {
+  current = Math.min(current + 2, target);
+  scoreEl.textContent = current + '%';
+  if(current >= target) clearInterval(interval);
+}, 30);
+
+/* Ring animation */
+setTimeout(() => {
+  const ring = document.getElementById('ringFg');
+  const circumference = 2 * Math.PI * 80;
+  const offset = circumference - (circumference * 0.85);
+  ring.style.strokeDasharray = circumference;
+  ring.style.strokeDashoffset = offset;
+}, 600);
+
+/* Confetti */
+const canvas = document.getElementById('confettiCanvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+
+const COLORS = ['#7C3AED','#2563EB','#F59E0B','#10B981','#EC4899','#A78BFA','#FCD34D'];
+const confetti = Array.from({length: 120}, () => ({
+  x: Math.random() * canvas.width, y: Math.random() * canvas.height - canvas.height,
+  w: Math.random() * 10 + 5, h: Math.random() * 6 + 3,
+  color: COLORS[Math.floor(Math.random() * COLORS.length)],
+  speed: Math.random() * 2 + 1, angle: Math.random() * 6.28,
+  spin: (Math.random() - 0.5) * 0.15, drift: (Math.random() - 0.5) * 1
+}));
+
+let frame = 0;
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  confetti.forEach(p => {
+    p.y += p.speed; p.x += p.drift; p.angle += p.spin;
+    if(p.y > canvas.height + 20) { p.y = -20; p.x = Math.random() * canvas.width; }
+    ctx.save();
+    ctx.translate(p.x, p.y); ctx.rotate(p.angle);
+    ctx.fillStyle = p.color; ctx.globalAlpha = 0.8;
+    ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+    ctx.restore();
+  });
+  frame++;
+  if(frame < 300) requestAnimationFrame(animate);
+  else { ctx.clearRect(0,0,canvas.width,canvas.height); }
+}
+setTimeout(animate, 400);
+</script>
+
+<script src="nav-auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizForge — Your Certificate</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p1:#7C3AED;--p2:#5B21B6;--p3:#A78BFA;--b1:#2563EB;--acc:#F59E0B;--acc2:#10B981;
+  --gold:#D4AF37;--gold2:#B8960C;--gold3:#F0D060;
+  --text:#1E1B4B;--muted:#6B7280;
+  --font-head:'Nunito',sans-serif;--font-body:'Plus Jakarta Sans',sans-serif;
+  --font-cert:'Playfair Display',Georgia,serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-body);background:#F8F7FF;color:var(--text)}
+a{text-decoration:none;color:inherit}
+
+nav{background:white;border-bottom:1.5px solid rgba(124,58,237,0.1);
+  padding:0 5%;height:68px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(124,58,237,0.06)}
+.nav-logo{font-family:var(--font-head);font-size:26px;font-weight:900;
+  background:linear-gradient(135deg,var(--p1),var(--b1));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-logo span{color:var(--acc);-webkit-text-fill-color:var(--acc)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 26px;border-radius:50px;
+  font-family:var(--font-body);font-size:14px;font-weight:700;cursor:pointer;border:none;
+  transition:all 0.22s}
+.btn-primary{background:linear-gradient(135deg,var(--p1),var(--b1));color:white;
+  box-shadow:0 4px 16px rgba(124,58,237,0.35)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(124,58,237,0.45)}
+.btn-gold{background:linear-gradient(135deg,#D4AF37,#B8960C);color:white;
+  box-shadow:0 4px 20px rgba(212,175,55,0.4)}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(212,175,55,0.5)}
+.btn-big{padding:16px 40px;font-size:16px;border-radius:60px}
+.btn-outline{background:white;border:2px solid var(--p1);color:var(--p1)}
+.btn-outline:hover{background:#F5F3FF}
+
+/* PAGE */
+.cert-page{padding:48px 5%;max-width:1000px;margin:0 auto}
+.cert-header{text-align:center;margin-bottom:40px;animation:slideDown 0.6s both}
+.cert-badge{display:inline-flex;align-items:center;gap:8px;
+  background:linear-gradient(135deg,#FEF3C7,#FDE68A);
+  border:1.5px solid var(--gold);color:#78350F;
+  padding:8px 22px;border-radius:50px;font-size:13px;font-weight:800;margin-bottom:16px}
+.cert-header h1{font-family:var(--font-head);font-size:clamp(32px,5vw,52px);
+  font-weight:900;color:var(--text);margin-bottom:8px}
+.cert-header p{font-size:16px;color:var(--muted)}
+
+/* ══ CERTIFICATE ══ */
+.certificate-wrap{
+  position:relative;padding:6px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2),var(--gold3),var(--gold2),var(--gold));
+  border-radius:24px;box-shadow:0 24px 80px rgba(212,175,55,0.25),0 8px 32px rgba(0,0,0,0.1);
+  animation:zoomIn 0.7s 0.2s both;
+  margin-bottom:40px;
+}
+.certificate{
+  background:white;border-radius:20px;overflow:hidden;
+  position:relative;
+}
+
+/* Top decorative bar */
+.cert-top-bar{
+  height:10px;
+  background:linear-gradient(90deg,var(--p1),var(--b1),var(--acc2),var(--b1),var(--p1));
+}
+
+/* Background watermark */
+.cert-bg{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:200px;opacity:0.03;pointer-events:none;user-select:none;
+  font-family:var(--font-cert);
+}
+
+/* Inner content */
+.cert-inner{padding:48px 56px;position:relative;z-index:1}
+
+/* Corner ornaments */
+.cert-corner{
+  position:absolute;width:60px;height:60px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;opacity:0.35;
+}
+.cert-corner.tl{top:20px;left:20px}
+.cert-corner.tr{top:20px;right:20px}
+.cert-corner.bl{bottom:20px;left:20px}
+.cert-corner.br{bottom:20px;right:20px}
+
+/* Certificate content */
+.cert-logo{font-family:var(--font-head);font-size:28px;font-weight:900;
+  background:linear-gradient(135deg,var(--p1),var(--b1));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  text-align:center;margin-bottom:8px;letter-spacing:2px}
+.cert-issued{font-size:11px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--muted);text-align:center;margin-bottom:24px}
+.cert-divider{display:flex;align-items:center;gap:16px;margin:0 auto 28px;max-width:400px}
+.cert-divider::before,.cert-divider::after{content:'';flex:1;height:1px;
+  background:linear-gradient(to right,transparent,var(--gold),transparent)}
+.cert-divider span{color:var(--gold);font-size:18px}
+
+.cert-present{font-size:14px;font-weight:600;color:var(--muted);text-align:center;
+  letter-spacing:0.1em;text-transform:uppercase;margin-bottom:16px}
+.cert-name{font-family:var(--font-cert);font-size:clamp(36px,5vw,58px);font-weight:700;
+  font-style:italic;text-align:center;color:var(--text);
+  background:linear-gradient(135deg,var(--p1),var(--b1));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:20px;line-height:1.1}
+.cert-description{font-size:15px;color:var(--muted);text-align:center;
+  max-width:520px;margin:0 auto 20px;line-height:1.7}
+.cert-quiz-name{font-family:var(--font-head);font-size:28px;font-weight:900;
+  color:var(--text);text-align:center;margin-bottom:8px}
+.cert-score-row{display:flex;justify-content:center;gap:12px;align-items:center;
+  margin-bottom:32px;flex-wrap:wrap}
+.cert-score-pill{padding:8px 20px;border-radius:50px;font-weight:800;font-size:14px}
+.pill-purple{background:linear-gradient(135deg,#EDE9FE,#DDD6FE);color:var(--p1)}
+.pill-green{background:linear-gradient(135deg,#D1FAE5,#A7F3D0);color:#065F46}
+.pill-yellow{background:linear-gradient(135deg,#FEF3C7,#FDE68A);color:#78350F}
+
+.cert-divider2{display:flex;align-items:center;gap:16px;margin:0 auto 28px;max-width:500px}
+.cert-divider2::before,.cert-divider2::after{content:'';flex:1;height:1px;background:#E5E7EB}
+.cert-divider2 span{color:var(--muted);font-size:14px}
+
+/* Signatures */
+.cert-sigs{display:flex;justify-content:space-around;align-items:flex-end;
+  padding-top:8px;flex-wrap:wrap;gap:24px}
+.sig-col{text-align:center;min-width:140px}
+.sig-name{font-family:var(--font-cert);font-size:22px;font-style:italic;
+  color:var(--p1);border-bottom:1.5px solid #E5E7EB;padding-bottom:8px;
+  margin-bottom:8px}
+.sig-title{font-size:11px;font-weight:700;color:var(--muted);
+  text-transform:uppercase;letter-spacing:0.1em}
+
+/* SEAL */
+.cert-seal{
+  width:90px;height:90px;border-radius:50%;
+  background:linear-gradient(135deg,var(--p1),var(--b1));
+  border:4px solid var(--gold);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  color:white;font-size:28px;
+  box-shadow:0 4px 20px rgba(212,175,55,0.4);
+}
+.seal-text{font-size:8px;font-weight:900;letter-spacing:0.1em;text-transform:uppercase}
+
+/* CERT ID */
+.cert-id{text-align:center;margin-top:20px;font-size:11px;color:var(--muted);
+  letter-spacing:0.05em}
+.cert-id code{font-size:11px;background:#F3F4F6;padding:2px 10px;border-radius:6px}
+
+/* ACTIONS */
+.cert-actions{text-align:center;margin-bottom:48px;animation:slideUp 0.6s 0.5s both}
+.cert-actions h2{font-family:var(--font-head);font-size:24px;font-weight:800;
+  color:var(--text);margin-bottom:8px}
+.cert-actions p{font-size:15px;color:var(--muted);margin-bottom:28px}
+.action-btns{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}
+.share-strip{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center}
+.share-lbl{font-size:13px;color:var(--muted)}
+.share-b{padding:8px 18px;border-radius:50px;border:2px solid #E5E7EB;background:white;
+  font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font-body);
+  color:var(--text);transition:all 0.2s}
+.share-b:hover{border-color:var(--p3);color:var(--p1);background:#F5F3FF}
+
+/* VERIFY SECTION */
+.verify-section{background:white;border-radius:20px;padding:32px;text-align:center;
+  border:1.5px solid rgba(124,58,237,0.1);box-shadow:0 4px 20px rgba(124,58,237,0.06);
+  margin-bottom:48px;animation:slideUp 0.6s 0.6s both}
+.verify-section h3{font-family:var(--font-head);font-size:22px;font-weight:800;
+  color:var(--text);margin-bottom:8px}
+.verify-section p{font-size:14px;color:var(--muted);margin-bottom:20px}
+.verify-input-wrap{display:flex;gap:12px;max-width:440px;margin:0 auto}
+.verify-input{flex:1;padding:12px 18px;border-radius:12px;
+  border:1.5px solid rgba(124,58,237,0.2);
+  font-family:var(--font-body);font-size:14px;color:var(--text);
+  outline:none;background:white}
+.verify-input:focus{border-color:var(--p1)}
+.verify-btn{padding:12px 22px;border-radius:12px;
+  background:linear-gradient(135deg,var(--p1),var(--b1));
+  color:white;border:none;font-weight:700;font-size:14px;cursor:pointer;
+  font-family:var(--font-body);transition:all 0.2s;white-space:nowrap}
+.verify-btn:hover{transform:scale(1.03)}
+
+@keyframes slideDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes zoomIn{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+
+@media(max-width:700px){
+  .cert-inner{padding:32px 24px}
+  .cert-sigs{justify-content:center}
+  .action-btns{flex-direction:column;align-items:center}
+  .btn-big{width:100%;max-width:320px;justify-content:center}
+  .verify-input-wrap{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">Quiz<span>Forge</span></a>
+  <div style="display:flex;gap:12px">
+    <a href="result.html" class="btn btn-outline">← Back to Results</a>
+    <a href="listing.html" class="btn btn-primary">Browse Quizzes</a>
+  </div>
+</nav>
+
+<div class="cert-page">
+
+  <!-- HEADER -->
+  <div class="cert-header">
+    <div class="cert-badge">🏅 Certificate of Achievement</div>
+    <h1>Your Certificate is Ready! 🎉</h1>
+    <p>Download, print, or share this certificate to showcase your achievement.</p>
+  </div>
+
+  <!-- THE CERTIFICATE -->
+  <div class="certificate-wrap" id="certificate">
+    <div class="certificate">
+      <div class="cert-top-bar"></div>
+      <div class="cert-bg">QF</div>
+
+      <!-- Corner ornaments -->
+      <div class="cert-corner tl">❧</div>
+      <div class="cert-corner tr">❧</div>
+      <div class="cert-corner bl">❧</div>
+      <div class="cert-corner br">❧</div>
+
+      <div class="cert-inner">
+        <!-- Logo -->
+        <div class="cert-logo">QUIZFORGE</div>
+        <div class="cert-issued">Certificate of Achievement</div>
+
+        <!-- Divider -->
+        <div class="cert-divider"><span>✦</span></div>
+
+        <!-- Recipient -->
+        <div class="cert-present">This is to proudly certify that</div>
+        <div class="cert-name" id="certRecipientName">—</div>
+
+        <div class="cert-description">
+          has successfully completed and passed the quiz with distinction,
+          demonstrating exceptional knowledge in
+        </div>
+
+        <div class="cert-quiz-name">Cell Biology Fundamentals 🧬</div>
+
+        <div class="cert-score-row">
+          <span class="cert-score-pill pill-purple">Score: 85%</span>
+          <span class="cert-score-pill pill-green">✅ PASSED</span>
+          <span class="cert-score-pill pill-yellow">🏆 Top 12%</span>
+        </div>
+
+        <div class="cert-divider2"><span>✦ ✦ ✦</span></div>
+
+        <!-- Signatures -->
+        <div class="cert-sigs">
+          <div class="sig-col">
+            <div class="sig-name">Arjun Mehta</div>
+            <div class="sig-title">Chief Academic Officer</div>
+          </div>
+
+          <div class="cert-seal">
+            <span>🏆</span>
+            <div class="seal-text">Verified</div>
+          </div>
+
+          <div class="sig-col">
+            <div class="sig-name">QuizForge</div>
+            <div class="sig-title">Certificate Authority</div>
+          </div>
+        </div>
+
+        <!-- Date and ID -->
+        <div class="cert-id" style="margin-top:24px">
+          Date of Issue: <strong>22 March 2025</strong> &nbsp;|&nbsp;
+          Certificate ID: <code>QF-BIO-2025-84721</code>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="cert-actions">
+    <h2>Download & Share Your Certificate</h2>
+    <p>Your achievement is verified and blockchain-stamped. Share it with the world.</p>
+    <div class="action-btns">
+      <button class="btn btn-gold btn-big" onclick="trackCertAndDownload()">
+        📄 Download PDF
+      </button>
+      <button class="btn btn-primary btn-big" onclick="alert('Preparing high-res image...')">
+        🖼️ Save as Image
+      </button>
+      <button class="btn btn-outline btn-big" onclick="window.print()">
+        🖨️ Print Certificate
+      </button>
+    </div>
+    <div class="share-strip">
+      <span class="share-lbl">Share:</span>
+      <button class="share-b">🐦 Twitter</button>
+      <button class="share-b">💼 LinkedIn</button>
+      <button class="share-b">📘 Facebook</button>
+      <button class="share-b">🔗 Copy Link</button>
+    </div>
+  </div>
+
+  <!-- VERIFY -->
+  <div class="verify-section">
+    <h3>🔍 Verify a Certificate</h3>
+    <p>Anyone can verify the authenticity of a QuizForge certificate using the Certificate ID.</p>
+    <div class="verify-input-wrap">
+      <input class="verify-input" type="text" placeholder="Enter Certificate ID e.g. QF-BIO-2025-84721">
+      <button class="verify-btn" onclick="alert('Certificate verified ✅ — Authentic certificate from QuizForge')">Verify</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ── Inject logged-in user name into certificate ── */
+(function() {
+  const raw = localStorage.getItem('qf_user');
+  const nameEl = document.getElementById('certRecipientName');
+  if (!nameEl) return;
+
+  if (raw) {
+    const user = JSON.parse(raw);
+    const name = user.name || user.email || 'Learner';
+    nameEl.textContent = name;
+
+    // Also update the sig col user name if present
+    const sigEls = document.querySelectorAll('.sig-name');
+    // last sig col is typically the certificate holder
+    if (sigEls.length >= 2) {
+      sigEls[sigEls.length - 1].textContent = name;
+    }
+  } else {
+    nameEl.textContent = 'Guest Learner';
+  }
+})();
+</script>
+
+<script src="nav-auth.js"></script>
+<script>
+function trackCertAndDownload() {
+  const raw = localStorage.getItem('qf_user_stats');
+  const stats = raw ? JSON.parse(raw) : {quizzes:0, certs:0, streak:0};
+  stats.certs = (stats.certs || 0) + 1;
+  localStorage.setItem('qf_user_stats', JSON.stringify(stats));
+  alert('Generating PDF certificate... In a full app this triggers jsPDF/html2canvas!');
+}
+</script>
+</body>
+</html>
